@@ -344,8 +344,21 @@
     font-style: italic;
 }
 
-.hp-pm-cell-muted {
+.hp-pm-cell-muted,
+.hp-pm-location-price {
     color: #787c82;
+}
+
+.hp-pm-location-price {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hp-pm-location-price a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .hp-pm-location-quantity {

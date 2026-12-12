@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', function () {
         { title: 'Name', field: 'name', minWidth: 250, formatter: nameLinkFormatter },
         { title: 'SKU', field: 'sku', width: 140, formatter: textFormatter },
         { title: 'Cost', field: 'cost', width: 110, hozAlign: 'right', formatter: currencyFormatter },
-        { title: 'Price', field: 'price', width: 110, hozAlign: 'right', formatter: currencyFormatter },
+        { title: 'Price', field: 'price', width: 150, hozAlign: 'right', formatter: priceFormatter, variableHeight: true },
         { title: 'Margin', field: 'margin', width: 90, hozAlign: 'right', formatter: marginFormatter },
         { title: 'Brand', field: 'brand', width: 170, formatter: textFormatter },
         {
@@ -562,6 +562,22 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (error) {
             return number.toFixed(2);
         }
+    }
+
+    function priceFormatter(cell) {
+        var price = currencyFormatter(cell);
+        var row = cell.getRow().getData();
+        if (!Array.isArray(row.location_prices)) {
+            return price;
+        }
+
+        return price + row.location_prices.map(function (entry) {
+            var text = escapeHtml(entry.text);
+            if (typeof entry.url === 'string' && /^https?:\/\//i.test(entry.url)) {
+                text = '<a href="' + escapeHtml(entry.url) + '">' + text + '</a>';
+            }
+            return '<div class="hp-pm-location-price">' + text + '</div>';
+        }).join('');
     }
 
     function locationQuantityFormatter(cell, metric, label, colorAvailable) {

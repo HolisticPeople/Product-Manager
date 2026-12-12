@@ -135,12 +135,17 @@ for ($id = 14; $id <= 23; ++$id) {
     $location_rows[] = ['id' => $id, 'name' => 'Location ' . $id, 'url' => ''];
 }
 check_location_prices(count(HP_PM_Location_Prices::locations()) === 10, 'At most 10 locations may be returned.');
+check_location_prices(HP_PM_Location_Prices::MAX_KEYS === 2500, 'The price key limit must match the Products list all-load threshold.');
 $many_keys = [];
-for ($id = 4; $id <= 504; ++$id) {
+for ($id = 4; $id <= 2603; ++$id) {
     $many_keys[] = ['product_id' => $id, 'variation_id' => 0];
 }
 $prices = HP_PM_Location_Prices::for_products($many_keys);
-check_location_prices(count($price_calls) === 50 && count($prices) === 500 && isset($prices['503:0']) && !isset($prices['504:0']), 'Only the first 500 unique product keys may be priced.');
+check_location_prices(count($prices) === 2500 && isset($prices['2503:0']) && !isset($prices['2504:0']), 'Only the first 2500 unique product keys may be priced.');
+check_location_prices(
+    array_count_values(array_column($price_calls, 0)) === array_fill_keys([12, ...range(14, 22)], 25),
+    'Each location must get exactly 25 price calls.'
+);
 
 $script = (string) file_get_contents(dirname(__DIR__) . '/assets/js/products-page.js');
 check_location_prices(

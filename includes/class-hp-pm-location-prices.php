@@ -10,6 +10,9 @@ if (!defined('ABSPATH')) {
 }
 
 final class HP_PM_Location_Prices {
+    // Matches the Products list's all-load threshold.
+    public const MAX_KEYS = 2500;
+
     public static function available(): bool {
         return function_exists('hp_inventory_priced_locations')
             && function_exists('hp_inventory_location_prices')
@@ -65,7 +68,7 @@ final class HP_PM_Location_Prices {
 
             $index = $key['product_id'] . ':' . $key['variation_id'];
             $unique_keys[$index] = $key;
-            if (count($unique_keys) === 500) {
+            if (count($unique_keys) === self::MAX_KEYS) {
                 break;
             }
         }

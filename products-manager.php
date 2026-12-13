@@ -3,7 +3,7 @@
  * Plugin Name: Products Manager
  * Description: Adds a persistent blue Products shortcut after the Inventory button in the admin top actions.
  * Author: Holistic People Dev Team
- * Version: 2.7.2
+ * Version: 2.7.4
  * Requires at least: 6.0
  * Requires PHP: 8.5
  * Text Domain: hp-products-manager
@@ -28,6 +28,7 @@ require_once __DIR__ . '/includes/class-hp-pm-product-editorial-gallery-source-p
 require_once __DIR__ . '/includes/class-hp-pm-native-product-admin-search.php';
 require_once __DIR__ . '/includes/class-hp-pm-product-composition-fields.php';
 require_once __DIR__ . '/includes/class-hp-pm-reviewed-product-import.php';
+require_once __DIR__ . '/includes/class-hp-pm-location-prices.php';
 HP_PM_Product_Composition_Fields::register();
 HP_PM_Reviewed_Product_Import::register();
 HP_PM_Serving_Form_Unit_Registry::register();
@@ -50,7 +51,7 @@ add_action('before_woocommerce_init', function () {
 final class HP_Products_Manager {
     private const REST_NAMESPACE = 'hp-products-manager/v1';
 
-    const VERSION = '2.7.2';
+    const VERSION = '2.7.4';
     const HANDLE  = 'hp-products-manager';
     private const OLD2NEW_PACKET_CPT = 'hp_old2new_packet';
     private const OLD2NEW_LEGACY_FIELD = 'old2new_product_pairs';
@@ -1679,7 +1680,16 @@ final class HP_Products_Manager {
                             <?php else : ?>
                                 <span class="hp-pm-context-status hp-pm-context-status--disabled"><?php esc_html_e('Disabled', 'hp-products-manager'); ?></span>
                             <?php endif; ?>
-                            <span><?php echo wp_kses_post(wc_price($product->get_price())); ?></span>
+                            <div class="hp-pm-context-price">
+                                <span><?php echo wp_kses_post(wc_price($product->get_price())); ?></span>
+                                <?php foreach (HP_PM_Location_Prices::for_products([['product_id' => $product_id, 'variation_id' => 0]])["$product_id:0"] ?? [] as $location_price) : ?>
+                                    <?php if ($location_price['url'] !== '') : ?>
+                                        <a class="hp-pm-location-price" href="<?php echo esc_url($location_price['url']); ?>" title="<?php echo esc_attr__('Location price from HP Inventory', 'hp-products-manager'); ?>"><?php echo esc_html($location_price['text']); ?></a>
+                                    <?php else : ?>
+                                        <span class="hp-pm-location-price"><?php echo esc_html($location_price['text']); ?></span>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            </div>
                             <?php if ($stock_location_summary !== '') : ?>
                                 <span><?php esc_html_e('By location:', 'hp-products-manager'); ?> <?php echo esc_html($stock_location_summary); ?></span>
                             <?php endif; ?>
@@ -2794,6 +2804,14 @@ final class HP_Products_Manager {
             }
 
             $rows[] = $row;
+        }
+
+        $location_prices = HP_PM_Location_Prices::for_products(array_map(
+            static fn (array $row): array => ['product_id' => $row['id'], 'variation_id' => 0],
+            $rows
+        ));
+        foreach ($rows as $i => $row) {
+            $rows[$i]['location_prices'] = $location_prices[$row['id'] . ':0'] ?? [];
         }
 
         wp_reset_postdata();

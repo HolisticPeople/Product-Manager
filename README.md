@@ -33,6 +33,14 @@ Ensure the associated public SSH keys are installed on both Kinsta environments.
 
 ## Release Notes
 
+### 2.7.4
+
+- Products list: the Satellite price line now shows for every product in the list (it stopped after the first 500).
+
+### 2.7.3
+
+- Products list and product page: under the US price, one line per HP Inventory location with a pricing mode (for example Satellite $45.30 · ₪151), from Inventory's main formula; links to Stock > Prices. Read-only; shown only to users with manage_woocommerce when HP Inventory provides the price contracts.
+
 ### 2.7.2
 
 - Preserve literal backslashes in conditional rollback deletion: WordPress unslashes the delete comparison value before serialization. Keep update previous-value comparisons unslashed, as required by that separate native API.

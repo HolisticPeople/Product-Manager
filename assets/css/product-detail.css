@@ -209,6 +209,23 @@
     font-size: 13px;
 }
 
+.hp-pm-context-price {
+    min-width: 0;
+}
+
+.hp-pm-context-price .hp-pm-location-price {
+    display: block;
+    color: inherit;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hp-pm-context-price a.hp-pm-location-price {
+    text-decoration: underline;
+}
+
 .hp-pm-context-status {
     display: inline-flex;
     align-items: center;

@@ -134,7 +134,7 @@ jobs:
           port:     ${{ secrets.KINSTA_PORT }}
           username: ${{ secrets.KINSTA_USER }}
           key:      ${{ secrets.KINSTA_SSH_KEY }}
-          script: cd ~/public && wp kinsta cache purge --all
+          script: cd ~/public && wp kinsta cache purge --site && wp kinsta cache purge --cdn
 
       - name: Post-deploy (wp-cli)
         uses: appleboy/ssh-action@v1.0.3
@@ -146,7 +146,6 @@ jobs:
           script: |
             PLUGIN_PATH="${{ format('{0}/{1}', secrets.KINSTA_PLUGINS_BASE, env.PLUGIN_SLUG) }}"
             WP_PATH="$(dirname "$(dirname "$(dirname "$PLUGIN_PATH")")")"
-            wp --path="$WP_PATH" cache flush || true
             wp --path="$WP_PATH" plugin activate products-manager || true
 
   deploy-production:
@@ -200,7 +199,6 @@ jobs:
           script: |
             PLUGIN_PATH="${{ format('{0}/{1}', secrets.KINSTAPROD_PLUGINS_BASE, env.PLUGIN_SLUG) }}"
             WP_PATH="$(dirname "$(dirname "$(dirname "$PLUGIN_PATH")")")"
-            wp --path="$WP_PATH" cache flush || true
             wp --path="$WP_PATH" plugin activate products-manager || true
 
       # Kinsta's page/CDN cache serves stale HTML+JS past a plain `wp cache
@@ -216,5 +214,6 @@ jobs:
             set -euo pipefail
             PLUGIN_PATH="${{ format('{0}/{1}', secrets.KINSTAPROD_PLUGINS_BASE, env.PLUGIN_SLUG) }}"
             WP_PATH="$(dirname "$(dirname "$(dirname "$PLUGIN_PATH")")")"
-            wp --path="$WP_PATH" kinsta cache purge --all
+            wp --path="$WP_PATH" kinsta cache purge --site
+            wp --path="$WP_PATH" kinsta cache purge --cdn
             echo "Kinsta page cache purged after production deploy"

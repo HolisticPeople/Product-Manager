@@ -23,8 +23,8 @@ hp_pm_deploy_assert(
     'The deploy workflow must not stop WP_PATH at wp-content.'
 );
 hp_pm_deploy_assert(
-    str_contains($workflow, 'wp --path="$WP_PATH" kinsta cache purge --all'),
-    'Production deploys must purge Kinsta page cache from the resolved WordPress root.'
+    str_contains($workflow, 'wp --path="$WP_PATH" kinsta cache purge --site') && str_contains($workflow, 'wp --path="$WP_PATH" kinsta cache purge --cdn') && !str_contains($workflow, 'kinsta cache purge --all'),
+    'Production deploys must purge Kinsta page and CDN cache (never --all, #866) from the resolved WordPress root.'
 );
 
 // P4/P4b (2026-10-30): the staging job respects per-plugin staging leases

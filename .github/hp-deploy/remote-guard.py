@@ -71,11 +71,13 @@ def perform(mode, base, expected_site, environment, expected_version):
     # Activation is idempotent only: guard() must prove already active first.
     wp(root, 'plugin', 'activate', SLUG)
     wp(root, 'plugin', 'is-active', SLUG)
-    wp(root, 'cache', 'flush')
-    wp(root, 'kinsta', 'cache', 'purge', '--all')
+    # Page/edge + CDN only: --all and cache flush empty all of Redis and the
+    # cold boot after it ran production out of memory (Inspector #866).
+    wp(root, 'kinsta', 'cache', 'purge', '--site')
+    wp(root, 'kinsta', 'cache', 'purge', '--cdn')
     if wp(root, 'plugin', 'get', SLUG, '--field=version') != expected_version:
         raise RuntimeError('Post-effect plugin version readback differs')
-    receipt['effects'] = ['already-active-activation', 'active-readback', 'object-cache-flush', 'kinsta-page-cache-purge', 'version-readback']
+    receipt['effects'] = ['already-active-activation', 'active-readback', 'kinsta-page-cache-purge', 'kinsta-cdn-cache-purge', 'version-readback']
     return receipt
 
 

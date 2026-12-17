@@ -122,7 +122,7 @@ def remote(spec, mode, version):
         raise Refused('Remote existing-target admission/readback is incomplete')
     if version and result.get('version') != version:
         raise Refused('Remote version receipt differs from expected baseline/candidate')
-    if mode == 'effects' and (result.get('version') != version or result.get('effects') != ['already-active-activation', 'active-readback', 'object-cache-flush', 'kinsta-page-cache-purge', 'version-readback']):
+    if mode == 'effects' and (result.get('version') != version or result.get('effects') != ['already-active-activation', 'active-readback', 'kinsta-page-cache-purge', 'kinsta-cdn-cache-purge', 'version-readback']):
         raise Refused('Mandatory effect/version receipt is incomplete')
     return result
 

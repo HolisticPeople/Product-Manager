@@ -23,7 +23,7 @@ remote = module('pm_remote_guard', 'remote-guard.py')
 packaging = module('pm_packaging', 'package-equivalence.py')
 SHA, TREE = 'a' * 40, 'b' * 40
 FLAGS = {'rootMatched': True, 'pluginPathMatched': True, 'siteMatched': True, 'environmentMatched': True, 'alreadyActive': True, 'version': '2.7.2'}
-EFFECTS = ['already-active-activation', 'active-readback', 'object-cache-flush', 'kinsta-page-cache-purge', 'version-readback']
+EFFECTS = ['already-active-activation', 'active-readback', 'kinsta-page-cache-purge', 'kinsta-cdn-cache-purge', 'version-readback']
 
 
 class PerformerTests(unittest.TestCase):
@@ -172,8 +172,9 @@ class RemoteGuardTests(unittest.TestCase):
     def test_existing_root_identity_active_and_mandatory_effects(self):
         result = self.perform(); self.assertEqual(result['effects'], EFFECTS)
         commands = [call[5:] for call in self.calls]
-        self.assertEqual(commands[-5:], [['plugin', 'activate', 'products-manager'], ['plugin', 'is-active', 'products-manager'], ['cache', 'flush'], ['kinsta', 'cache', 'purge', '--all'], ['plugin', 'get', 'products-manager', '--field=version']])
-        self.assertTrue(commands.index(['cache', 'flush']) < commands.index(['kinsta', 'cache', 'purge', '--all']))
+        self.assertEqual(commands[-5:], [['plugin', 'activate', 'products-manager'], ['plugin', 'is-active', 'products-manager'], ['kinsta', 'cache', 'purge', '--site'], ['kinsta', 'cache', 'purge', '--cdn'], ['plugin', 'get', 'products-manager', '--field=version']])
+        self.assertNotIn(['cache', 'flush'], commands)  # #866
+        self.assertNotIn(['kinsta', 'cache', 'purge', '--all'], commands)
 
     def test_missing_root_and_plugin_refuse_before_any_wp_command(self):
         for path in (self.root / 'wp-load.php', self.plugin / 'products-manager.php'):
@@ -194,13 +195,13 @@ class RemoteGuardTests(unittest.TestCase):
         with self.assertRaises(RuntimeError): self.perform(version='2.7.1')
 
     def test_each_required_effect_failure_stops_and_is_not_swallowed(self):
-        for effect in (['plugin', 'activate', 'products-manager'], ['cache', 'flush'], ['kinsta', 'cache', 'purge', '--all']):
+        for effect in (['plugin', 'activate', 'products-manager'], ['kinsta', 'cache', 'purge', '--site'], ['kinsta', 'cache', 'purge', '--cdn']):
             with self.subTest(effect=effect):
                 self.failure = effect; self.calls = []
                 with self.assertRaises(RuntimeError): self.perform()
                 self.assertEqual(sum(call[5:] == effect for call in self.calls), 1)
-                if effect != ['kinsta', 'cache', 'purge', '--all']:
-                    self.assertFalse(any(call[5:] == ['kinsta', 'cache', 'purge', '--all'] for call in self.calls))
+                if effect != ['kinsta', 'cache', 'purge', '--cdn']:
+                    self.assertFalse(any(call[5:] == ['kinsta', 'cache', 'purge', '--cdn'] for call in self.calls))
 
 
 class PackagingTests(unittest.TestCase):
